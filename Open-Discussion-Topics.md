@@ -10,7 +10,7 @@ A step that creates a subprocess to submit python code to a remote host.  This s
 ## Serialization Framework
 There is a need for an intuitive, hierarchical serialization framework for steps and graphs.  It must not require injection of specific target format code into any class in the `bazaarci.runner` package, but should still allow the MRO to be used to determine what function to call to serialize a `Node`.
 
-### Proposal 1
+### Proposal 1 (Tom Manner)
 Look up target format by name, with both class and instance level dictionary variables mapping the name to a callable.
 ```python
 def step_to_dot(step):
@@ -29,4 +29,27 @@ class Step(Node):
         elif format in self.__class__.serializers:
             return self.__class__.serializers[format](self)
         return super().serialize(format)
+```
+
+### Proposal 2 (Tom Manner)
+Inspect the node class hierarchy and create a parallel set of objects whose sole purpose is serialization of nodes from classes in that subtree.  For instance, the base class hierarchy looks like this
+```
+   Node
+  /    \
+Graph  Step
+        |
+      SpStep
+```
+A user-implemented serializer would graft itself onto this hierarchy, adding a new function to each of the classes that it needs to.  It could be something as simple as a `dict` of type to function which is iterated over to add a particular named function to each of the associated clases.
+```python
+import sys
+
+dot_serializer = {
+    "Node": lambda node: node.name,
+    "Graph": lambda graph: '\n'.join([node.to_dot() for node in graph]),
+}
+
+def apply_serializer(name, class_func_dict):
+    for class, func in class_func_dict.items():
+        setattr(getattr(sys.modules[__name__], class), name, func)
 ```
