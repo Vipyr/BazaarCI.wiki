@@ -45,11 +45,12 @@ A user-implemented serializer would graft itself onto this hierarchy, adding a n
 import sys
 
 dot_serializer = {
-    "Node": lambda node: node.name,
-    "Graph": lambda graph: '\n'.join([node.to_dot() for node in graph]),
+    "bazaarci.runner.Node": lambda node: node.name,
+    "bazaarci.runner.Graph": lambda graph: '\n'.join([node.to_dot() for node in graph]),
 }
 
 def apply_serializer(name, class_func_dict):
     for class, func in class_func_dict.items():
-        setattr(getattr(sys.modules[__name__], class), name, func)
+        module_name, class_name = class.rsplit('.', 1)
+        setattr(getattr(sys.modules[module_name], class_name), name, func)
 ```
