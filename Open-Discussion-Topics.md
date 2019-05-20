@@ -25,7 +25,7 @@ class Step(Node):
 
     def serialize(self, format):
         if format in self.serializers:
-            return self.serializers[format}(self)
+            return self.serializers[format](self)
         elif format in self.__class__.serializers:
             return self.__class__.serializers[format](self)
         return super().serialize(format)
