@@ -32,25 +32,60 @@ class Step(Node):
 ```
 
 ### Proposal 2 (Tom Manner)
-Inspect the node class hierarchy and create a parallel set of objects whose sole purpose is serialization of nodes from classes in that subtree.  For instance, the base class hierarchy looks like this
-```
-   Node
-  /    \
-Graph  Step
-        |
-      SpStep
-```
-A user-implemented serializer would graft itself onto this hierarchy, adding a new function to each of the classes that it needs to.  It could be something as simple as a `dict` of type to function which is iterated over to add a particular named function to each of the associated clases.
+Inspect the class hierarchy and graft a user-implemented serializer onto this it, adding a new function to each of the classes that it needs to.  It could be something as simple as a `dict` of type to function which is iterated over to add a particular named function to each of the associated classes.
+
+#### Option 1 - Classes by Full Name
 ```python
 import sys
 
-dot_serializer = {
+def apply_serializer(function_name, class_func_dict):
+    for key, function in class_func_dict.items():
+        module_name, class_name = key.rsplit('.', 1)
+        setattr(getattr(sys.modules[module_name], class_name), function_name, function)
+
+dot_serializers = {
     "bazaarci.runner.Node": lambda node: node.name,
     "bazaarci.runner.Graph": lambda graph: '\n'.join([node.to_dot() for node in graph]),
 }
+apply_serializer("to_dot", dot_serializers)
 
-def apply_serializer(name, class_func_dict):
-    for class, func in class_func_dict.items():
-        module_name, class_name = class.rsplit('.', 1)
-        setattr(getattr(sys.modules[module_name], class_name), name, func)
+class MyStep(bazaarci.runner.Step):
+    ...
+    def to_dot(self):
+        return '{name} [label="{name}: {something}"]'.format(name=self.name, something=self.some_attribute)
+```
+
+#### Option 2 - Classes directly
+Just use the types so there's no janky-ish lookup and to guarantee that the module and type are both available.
+```python
+from bazaarci.runner import Graph, Node
+
+def apply_serializer(function_name, class_func_dict):
+    for class_to_modify, function in class_func_dict.items():
+        setattr(class_to_modify, function_name, function)
+
+dot_serializers = {
+    Node: lambda node: node.name,
+    Graph: lambda graph: '\n'.join([node.to_dot() for node in graph]),
+}
+apply_serializer("to_dot", dot_serializers)
+```
+
+#### Option 3 - Skip the Middleman Dictionary
+```python
+from bazaarci.runner import Graph, Node
+
+def apply_serializer(class_or_instance, function_name, function):
+    setattr(class_or_instance, function_name, function)
+
+apply_serializer(Node, "to_dot", lambda node: node.name)
+apply_serializer(Graph, "to_dot", lambda graph: '\n'.join([node.to_dot() for node in graph]))
+```
+
+#### Option 4 - Apply Directly (serialization is a cookbook item)
+```python
+from bazaarci.runner import Graph, Node
+
+Node.to_dot = lambda node: node.name
+Graph.to_dot = lambda graph: '\n'.join([node.to_dot() for node in graph])
 ```
