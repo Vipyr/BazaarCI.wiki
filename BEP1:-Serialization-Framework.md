@@ -1,5 +1,7 @@
 *21 May 2019 - Selected Proposal 2 Option 3*
 
+## Abstract
+
 There is a need for an intuitive, hierarchical serialization framework for steps and graphs.  It must not require injection of specific target format code into any class in the `bazaarci.runner` package, but should still allow the MRO to be used to determine what function to call to serialize a `Node`.
 
 ### ~Proposal 1 (Tom Manner)~
