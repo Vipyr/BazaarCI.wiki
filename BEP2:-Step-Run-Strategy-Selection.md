@@ -95,3 +95,30 @@ class Step(Node):
     def run_with_short_circuit(self):
         self._run()
 ```
+
+### Proposal 2 (Tom Manner)
+
+*I wrote an implementation of this you can find in [PR-13](https://github.com/Vipyr/BazaarCI/pull/13), I think it came out pretty well.*
+
+Using a pattern similar to the serialization frameworks, a `set_run_behavior` function could be implemented that receives an iterable of wrapper functions and a Class or instance to apply them to.  The contents of the iterable are executed in order on each `run` call, which means they're applied in reverse.
+
+```python
+def set_run_behavior(class_or_instance, *args):
+    run_function = class_or_instance._run
+    for wrapper in reversed(args):
+        run_function = wrapper(run_function)
+    setattr(class_or_instance, "run", run_function)
+```
+
+This would require moving the base run functionality into a different function (I suggest `_run`) so that the starting point is always consistent.  The default behavior of waiting for all `Product`s in `self.consumes` could be implemented through this framework.
+
+```python
+def wait_for_producers(func):
+    @wraps(func)
+    def wrapped(self):
+        [product.wait() for product in self.consumes()]
+        func(self)
+    return wrapped
+
+set_run_behavior(Step, wait_for_producers)
+```
