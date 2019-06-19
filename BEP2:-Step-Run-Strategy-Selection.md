@@ -1,4 +1,6 @@
 *9 June 2019 - Opened BEP*
+<br/>
+*19 June 2019 - Accepted Proposal 2 [PR-13](https://github.com/Vipyr/BazaarCI/pull/13)*
 
 ## Abstract
 There are cases where the way that dependencies and the run time control flow of a `Step`.  For example, it is reasonable for these two execution strategies to be used by different projects or even within the same graph:
@@ -14,7 +16,7 @@ There are cases where the way that dependencies and the run time control flow of
         2. Set all produced `Product`s
     3. Return
 
-### Proposal 1 (Tom Manner)
+### ~Proposal 1 (Tom Manner)~
 
 Implement a `bazaarci.runner.set_run_strategy` function that can be called on a class or instance with a `run` method and replace the function with the selected one.
 
