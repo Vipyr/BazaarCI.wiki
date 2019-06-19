@@ -5,4 +5,4 @@ Welcome to the BazaarCI wiki!
 | Status | Proposal |
 |--------|----------|
 | ✔️ | [BEP1: Serialization Framework](https://github.com/Vipyr/BazaarCI/wiki/BEP1:-Serialization-Framework) |
-| ❔ | [BEP2: Step Run Strategy Selection](https://github.com/Vipyr/BazaarCI/wiki/BEP2:-Step-Run-Strategy-Selection) |
+| ✔️  | [BEP2: Step Run Strategy Selection](https://github.com/Vipyr/BazaarCI/wiki/BEP2:-Step-Run-Strategy-Selection) |
