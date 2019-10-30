@@ -1,0 +1,5 @@
+_30 October 2019 - BEP Created_
+
+## Abstract
+
+A natural next step for any process executor is to allow processes to execute in multiple independent processes.  The machine hosting these processes shouldn't matter, it should only require that each machine is running the same version of Python and the same version of BazaarCI.  Offloading work to both local OS threads and to cloud provided containers, VMs, or functions, is potentially very valuable.  All of these submission execution strategies look very similar to the front-end, only significantly differing in the back-end.  Each type should be a standalone plug in that can be installed independently, with it's own set of dependencies.  User code should be able to declare and describe the submission type and location, then simply convert existing Step instances to remote submit to their described targets.
