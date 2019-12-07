@@ -1,4 +1,5 @@
-_30 October 2019 - BEP Created_
+_30 October 2019 - BEP Created_ <br/>
+_7 December 2019 - Minor P1 Mockup Updates_
 
 ## Abstract
 
@@ -15,6 +16,9 @@ Implement a `Remote` adapter class which can be specialized with different remot
 - [ ] `AzureFunctionsRemote`
 
 These `Remote` object would implement a `__call__(self, step)` method that adds their setup and teardown routines to the `Step` instance via `set_run_behavior`.
+
+Frontend Mockup:
+
 ```python
 from bazaarci.runner import Graph, Product, MultiprocessingRemote, Step
 
@@ -33,6 +37,8 @@ mp_remote(s2)
 
 g.start()  # Begin Graph Execution
 ```
+
+Backend Mockup
 
 ```python
 class Remote:
