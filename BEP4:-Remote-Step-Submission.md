@@ -57,6 +57,7 @@ class MultiprocessingRemote(Remote):
             process = multiprocessing.Process(target=func)
             process.start()
             process.join()
+        return wrapped
 
     def __call__(self, step):
         step.set_run_behavior(step, skip_if_redundant, wait_for_producers, MultiprocessingRemote.execute_in_process)
